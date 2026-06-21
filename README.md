@@ -1,36 +1,63 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Sales Management SaaS — Frontend
 
-## Getting Started
+Next.js frontend with Tailwind CSS, TanStack Query, Sonner toasts, and JWT auth.
 
-First, run the development server:
+## Quick Start
 
 ```bash
+cd frontend
+npm install
+copy .env.local.example .env.local
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+- App: http://localhost:3000
+- Backend: http://127.0.0.1:8000
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Features
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Page | Features |
+|------|----------|
+| **Dashboard** | KPIs, quotation pipeline, top debtors, recent invoices |
+| **Customers** | List, search, add customer modal |
+| **Quotations** | List, create with line items, convert to invoice |
+| **Invoices** | List, filters (all/unpaid/overdue), create, finalize |
+| **Service Reports** | List, create, mark complete |
+| **Credit Notes** | List, create from invoice, issue |
+| **Payments** | List, record payment against invoice |
+| **Reports** | Aging, VAT, collections, sales, account statement |
 
-## Learn More
+## Stack
 
-To learn more about Next.js, take a look at the following resources:
+- Next.js 16 (App Router) + TypeScript
+- Tailwind CSS 4
+- TanStack Query
+- Axios (JWT + auto refresh)
+- Sonner (toast notifications)
+- React Hook Form + Zod
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Project Structure
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```
+src/
+├── app/(auth)/          # Login, register
+├── app/(dashboard)/     # All protected pages
+├── components/
+│   ├── auth/
+│   ├── customers/
+│   ├── forms/
+│   ├── layout/          # Sidebar, page header
+│   └── ui/              # Button, table, modal, etc.
+├── hooks/auth/
+├── lib/api/             # API clients
+├── providers/           # Query, auth, toasts
+└── types/
+```
 
-## Deploy on Vercel
+## UX
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Responsive sidebar (mobile drawer)
+- Toast on all success/error actions
+- Loading skeletons and empty states
+- Modal forms for create actions
+- Status badges for payment/document states
