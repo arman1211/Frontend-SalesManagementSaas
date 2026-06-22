@@ -8,6 +8,7 @@ import type {
   ListParams,
   Payment,
   ServiceReport,
+  WarrantyCertificate,
 } from "@/types/api";
 
 export const serviceReportsApi = {
@@ -20,6 +21,21 @@ export const serviceReportsApi = {
     updateOne<ServiceReport, Record<string, unknown>>(`/service-reports/${id}/`, payload),
   complete: (id: string) =>
     postAction<ServiceReport>(`/service-reports/${id}/complete/`),
+};
+
+export const warrantyCertificatesApi = {
+  list: (params?: ListParams) =>
+    fetchList<WarrantyCertificate>("/warranty-certificates/", params),
+  get: (id: string) => fetchOne<WarrantyCertificate>(`/warranty-certificates/${id}/`),
+  create: (payload: Record<string, unknown>) =>
+    createOne<WarrantyCertificate, Record<string, unknown>>("/warranty-certificates/", payload),
+  update: (id: string, payload: Record<string, unknown>) =>
+    updateOne<WarrantyCertificate, Record<string, unknown>>(
+      `/warranty-certificates/${id}/`,
+      payload,
+    ),
+  issue: (id: string) =>
+    postAction<WarrantyCertificate>(`/warranty-certificates/${id}/issue/`),
 };
 
 export const creditNotesApi = {

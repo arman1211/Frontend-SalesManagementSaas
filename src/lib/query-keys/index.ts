@@ -22,6 +22,11 @@ export const queryKeys = {
     list: (params?: unknown) => ["service-reports", "list", params] as const,
     detail: (id: string) => ["service-reports", id] as const,
   },
+  warrantyCertificates: {
+    all: ["warranty-certificates"] as const,
+    list: (params?: unknown) => ["warranty-certificates", "list", params] as const,
+    detail: (id: string) => ["warranty-certificates", id] as const,
+  },
   creditNotes: {
     all: ["credit-notes"] as const,
     list: (params?: unknown) => ["credit-notes", "list", params] as const,

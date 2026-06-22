@@ -227,6 +227,46 @@ export interface ServiceReport {
   recommendations?: string;
 }
 
+export interface WarrantyItemInput {
+  serial_number?: number;
+  product_name: string;
+  specification?: string;
+  identifier?: string;
+  location?: string;
+  site_reference?: string;
+  location_display?: string;
+}
+
+export interface WarrantyCertificate {
+  id: string;
+  reference_number: string;
+  certificate_date: string;
+  customer: string;
+  customer_name: string;
+  entity?: string;
+  entity_name?: string;
+  service_report?: string | null;
+  service_report_ref?: string | null;
+  project_name?: string;
+  attention_person?: string;
+  drn?: string;
+  finishing_date?: string | null;
+  warranty_end_date?: string | null;
+  customer_lpo?: string;
+  service_report_reference?: string;
+  work_title?: string;
+  work_description?: string;
+  warranty_months?: number;
+  warranty_statement?: string;
+  signatory_name?: string;
+  signatory_phone?: string;
+  signatory_email?: string;
+  status: string;
+  notes?: string;
+  items?: WarrantyItemInput[];
+  items_summary?: string;
+}
+
 export interface CreditNote {
   id: string;
   credit_note_number: number;

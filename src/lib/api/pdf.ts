@@ -21,5 +21,6 @@ export const pdfApi = {
   invoice: (id: string) => `/invoices/${id}/pdf/`,
   quotation: (id: string) => `/quotations/${id}/pdf/`,
   serviceReport: (id: string) => `/service-reports/${id}/pdf/`,
+  warrantyCertificate: (id: string) => `/warranty-certificates/${id}/pdf/`,
   creditNote: (id: string) => `/credit-notes/${id}/pdf/`,
 };
