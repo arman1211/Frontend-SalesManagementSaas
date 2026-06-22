@@ -6,6 +6,7 @@ import { Upload } from "lucide-react";
 
 import { PageHeader } from "@/components/layout/page-header";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select } from "@/components/ui/select";
 import { useToastMutation } from "@/hooks/use-app-query";
@@ -26,7 +27,7 @@ const IMPORT_TYPES = [
     title: "Payment history",
     defaultSheet: "Payments",
     description:
-      "Reads the Payments sheet. Invoice line descriptions are built from customer, LPO, invoice #, date, status, and remarks. Re-import to update existing invoices.",
+      "Reads the Payments sheet. Invoice line descriptions are built from customer, LPO, invoice #, date, status, and remarks. Re-import to update existing invoices. Use row range to import in batches (e.g. 1–100, then 101–150).",
   },
 ];
 
@@ -36,12 +37,22 @@ export default function ImportPage() {
   const [sheet, setSheet] = useState("");
   const [availableSheets, setAvailableSheets] = useState<string[]>([]);
   const [preview, setPreview] = useState<ImportPreviewResult | null>(null);
+  const [rowStart, setRowStart] = useState("");
+  const [rowEnd, setRowEnd] = useState("");
 
   const activeType = IMPORT_TYPES.find((item) => item.id === type)!;
 
+  const rowRange =
+    type === "payments"
+      ? {
+          rowStart: rowStart ? Number(rowStart) : undefined,
+          rowEnd: rowEnd ? Number(rowEnd) : undefined,
+        }
+      : undefined;
+
   const previewMutation = useToastMutation({
     mutationFn: () =>
-      importsApi.preview(type, file!, sheet || undefined),
+      importsApi.preview(type, file!, sheet || undefined, rowRange),
     successMessage: "Preview generated.",
     onSuccess: (data) => {
       setPreview(data);
@@ -52,7 +63,12 @@ export default function ImportPage() {
 
   const executeMutation = useToastMutation({
     mutationFn: () =>
-      importsApi.execute(type, file!, sheet || preview?.sheet || undefined),
+      importsApi.execute(
+        type,
+        file!,
+        sheet || preview?.sheet || undefined,
+        rowRange,
+      ),
     successMessage: "Import completed.",
     invalidateKeys: [
       queryKeys.customers.all,
@@ -98,6 +114,8 @@ export default function ImportPage() {
               setType(item.id);
               setPreview(null);
               setSheet(item.defaultSheet);
+              setRowStart("");
+              setRowEnd("");
             }}
             className={`rounded-xl border p-5 text-left transition ${type === item.id ? "border-indigo-500 bg-indigo-50" : "border-slate-200 bg-white hover:border-slate-300"}`}
           >
@@ -122,6 +140,8 @@ export default function ImportPage() {
                 setPreview(null);
                 setAvailableSheets([]);
                 setSheet(activeType.defaultSheet);
+                setRowStart("");
+                setRowEnd("");
               }}
               className="block w-full text-sm text-slate-600 file:mr-4 file:rounded-lg file:border-0 file:bg-indigo-50 file:px-4 file:py-2 file:text-sm file:font-medium file:text-indigo-700"
             />
@@ -146,6 +166,49 @@ export default function ImportPage() {
             </div>
           ) : null}
 
+          {type === "payments" ? (
+            <div className="rounded-lg border border-slate-200 bg-slate-50 p-4">
+              <h3 className="text-sm font-medium text-slate-900">Row range (optional)</h3>
+              <p className="mt-1 text-xs text-slate-500">
+                Import valid payment rows in batches. Row numbers are 1-based among valid
+                rows in the sheet (not Excel line numbers). Leave both empty to import all.
+              </p>
+              <div className="mt-3 grid max-w-md gap-4 sm:grid-cols-2">
+                <div className="space-y-2">
+                  <Label htmlFor="row-start">From row</Label>
+                  <Input
+                    id="row-start"
+                    type="number"
+                    min={1}
+                    placeholder="e.g. 1"
+                    value={rowStart}
+                    onChange={(e) => {
+                      setRowStart(e.target.value);
+                      setPreview(null);
+                    }}
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="row-end">To row</Label>
+                  <Input
+                    id="row-end"
+                    type="number"
+                    min={1}
+                    placeholder="e.g. 100"
+                    value={rowEnd}
+                    onChange={(e) => {
+                      setRowEnd(e.target.value);
+                      setPreview(null);
+                    }}
+                  />
+                </div>
+              </div>
+              <p className="mt-2 text-xs text-slate-500">
+                Example: first batch <strong>1–100</strong>, next batch <strong>101–150</strong>.
+              </p>
+            </div>
+          ) : null}
+
           <Button
             variant="outline"
             disabled={!file}
@@ -165,9 +228,17 @@ export default function ImportPage() {
               <h2 className="font-semibold text-slate-900">Preview</h2>
               <p className="text-sm text-slate-500">
                 Sheet: <strong>{preview.sheet}</strong> · Header row:{" "}
-                {preview.header_row} · {preview.valid_rows} valid ·{" "}
-                {preview.error_count} skipped/errors
+                {preview.header_row} · {preview.valid_rows} to import
+                {preview.total_valid_rows != null
+                  ? ` of ${preview.total_valid_rows} valid`
+                  : ""}{" "}
+                · {preview.error_count} skipped/errors
               </p>
+              {preview.row_range ? (
+                <p className="mt-1 text-sm text-indigo-700">
+                  Row range: {preview.row_range.start}–{preview.row_range.end}
+                </p>
+              ) : null}
               <p className="mt-1 text-xs text-slate-400">
                 Columns found: {preview.headers_found.join(", ")}
               </p>
@@ -177,7 +248,9 @@ export default function ImportPage() {
               onClick={() => executeMutation.mutate()}
               isLoading={executeMutation.isPending}
             >
-              Import {preview.valid_rows} rows
+              {preview.row_range
+                ? `Import rows ${preview.row_range.start}–${preview.row_range.end}`
+                : `Import ${preview.valid_rows} rows`}
             </Button>
           </div>
 
